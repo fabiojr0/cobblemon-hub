@@ -1,0 +1,398 @@
+{
+  "bulbasaur": {
+    "bucket": "uncommon",
+    "weight": 35,
+    "context": "grounded",
+    "biomes": ["#cobblemon:is_grassland", "Plains", "Sunflower Plains"],
+    "time": "day"
+  },
+  "ivysaur": {
+    "bucket": "rare",
+    "weight": 12,
+    "context": "grounded",
+    "biomes": ["#cobblemon:is_grassland"],
+    "note": "Evolui Bulbasaur lvl 16"
+  },
+  "venusaur": {
+    "bucket": "ultra-rare",
+    "weight": 3,
+    "context": "grounded",
+    "biomes": ["#cobblemon:is_jungle"],
+    "note": "Geralmente obtido por evolução"
+  },
+  "charmander": {
+    "bucket": "uncommon",
+    "weight": 35,
+    "context": "grounded",
+    "biomes": ["#cobblemon:is_badlands", "Savanna Plateau"],
+    "time": "day"
+  },
+  "charmeleon": {
+    "bucket": "rare",
+    "weight": 12,
+    "context": "grounded",
+    "biomes": ["#cobblemon:is_badlands"]
+  },
+  "charizard": {
+    "bucket": "ultra-rare",
+    "weight": 2,
+    "context": "grounded",
+    "biomes": ["#cobblemon:is_mountain"],
+    "note": "Voa em picos vulcânicos"
+  },
+  "squirtle": {
+    "bucket": "uncommon",
+    "weight": 35,
+    "context": "surface",
+    "biomes": ["#cobblemon:is_beach", "Stony Shore"],
+    "time": "day"
+  },
+  "wartortle": {
+    "bucket": "rare",
+    "weight": 12,
+    "context": "surface",
+    "biomes": ["#cobblemon:is_ocean"]
+  },
+  "blastoise": {
+    "bucket": "ultra-rare",
+    "weight": 2,
+    "context": "submerged",
+    "biomes": ["#cobblemon:is_deep_ocean"]
+  },
+  "pikachu": {
+    "bucket": "rare",
+    "weight": 8,
+    "context": "grounded",
+    "biomes": ["Forest", "Flower Forest", "#cobblemon:is_forest"],
+    "time": "day"
+  },
+  "raichu": {
+    "bucket": "ultra-rare",
+    "weight": 2,
+    "context": "grounded",
+    "biomes": ["Plains"],
+    "note": "Evolui Pikachu com Thunder Stone"
+  },
+  "eevee": {
+    "bucket": "rare",
+    "weight": 10,
+    "context": "grounded",
+    "biomes": ["Plains", "Meadow", "#cobblemon:is_grassland"],
+    "time": "day"
+  },
+  "vaporeon": {
+    "bucket": "ultra-rare",
+    "weight": 2,
+    "context": "surface",
+    "biomes": ["#cobblemon:is_ocean"],
+    "note": "Evolui Eevee com Water Stone"
+  },
+  "jolteon": {
+    "bucket": "ultra-rare",
+    "weight": 2,
+    "context": "grounded",
+    "biomes": ["Plains"],
+    "note": "Evolui Eevee com Thunder Stone"
+  },
+  "flareon": {
+    "bucket": "ultra-rare",
+    "weight": 2,
+    "context": "grounded",
+    "biomes": ["#cobblemon:is_badlands"],
+    "note": "Evolui Eevee com Fire Stone"
+  },
+  "gastly": {
+    "bucket": "uncommon",
+    "weight": 30,
+    "context": "grounded",
+    "biomes": ["Soul Sand Valley", "#cobblemon:is_nether"],
+    "time": "night"
+  },
+  "haunter": {
+    "bucket": "rare",
+    "weight": 10,
+    "context": "grounded",
+    "biomes": ["Soul Sand Valley", "Dark Forest"],
+    "time": "night"
+  },
+  "gengar": {
+    "bucket": "ultra-rare",
+    "weight": 2,
+    "context": "grounded",
+    "biomes": ["Soul Sand Valley"],
+    "note": "Evolui Haunter com Link Cable"
+  },
+  "machop": {
+    "bucket": "common",
+    "weight": 60,
+    "context": "grounded",
+    "biomes": ["#cobblemon:is_mountain", "Stony Peaks"]
+  },
+  "machoke": {
+    "bucket": "rare",
+    "weight": 12,
+    "context": "grounded",
+    "biomes": ["#cobblemon:is_mountain"]
+  },
+  "machamp": {
+    "bucket": "ultra-rare",
+    "weight": 2,
+    "context": "grounded",
+    "biomes": ["Stony Peaks"],
+    "note": "Evolui Machoke com Link Cable"
+  },
+  "geodude": {
+    "bucket": "common",
+    "weight": 65,
+    "context": "grounded",
+    "biomes": ["#cobblemon:is_mountain", "Stony Peaks", "Windswept Hills"]
+  },
+  "graveler": {
+    "bucket": "uncommon",
+    "weight": 25,
+    "context": "grounded",
+    "biomes": ["#cobblemon:is_mountain"]
+  },
+  "golem": {
+    "bucket": "ultra-rare",
+    "weight": 2,
+    "context": "grounded",
+    "biomes": ["Stony Peaks"],
+    "note": "Evolui Graveler com Link Cable"
+  },
+  "magikarp": {
+    "bucket": "common",
+    "weight": 80,
+    "context": "submerged",
+    "biomes": ["#cobblemon:is_ocean", "River", "#cobblemon:is_river"]
+  },
+  "gyarados": {
+    "bucket": "ultra-rare",
+    "weight": 2,
+    "context": "submerged",
+    "biomes": ["#cobblemon:is_ocean"],
+    "note": "Evolui Magikarp lvl 20"
+  },
+  "abra": {
+    "bucket": "rare",
+    "weight": 10,
+    "context": "grounded",
+    "biomes": ["#cobblemon:is_grassland", "Plains"],
+    "time": "day"
+  },
+  "kadabra": {
+    "bucket": "ultra-rare",
+    "weight": 3,
+    "context": "grounded",
+    "biomes": ["Plains"],
+    "note": "Evolui Abra lvl 16"
+  },
+  "alakazam": {
+    "bucket": "ultra-rare",
+    "weight": 1,
+    "context": "grounded",
+    "biomes": ["Plains"],
+    "note": "Evolui Kadabra com Link Cable"
+  },
+  "snorlax": {
+    "bucket": "ultra-rare",
+    "weight": 2,
+    "context": "grounded",
+    "biomes": ["#cobblemon:is_forest", "Sparse Jungle"],
+    "time": "day"
+  },
+  "growlithe": {
+    "bucket": "uncommon",
+    "weight": 30,
+    "context": "grounded",
+    "biomes": ["Savanna", "Savanna Plateau", "#cobblemon:is_savanna"]
+  },
+  "arcanine": {
+    "bucket": "ultra-rare",
+    "weight": 2,
+    "context": "grounded",
+    "biomes": ["#cobblemon:is_savanna"],
+    "note": "Evolui Growlithe com Fire Stone"
+  },
+  "ponyta": {
+    "bucket": "uncommon",
+    "weight": 25,
+    "context": "grounded",
+    "biomes": ["Plains", "Meadow"],
+    "time": "day"
+  },
+  "rapidash": {
+    "bucket": "rare",
+    "weight": 8,
+    "context": "grounded",
+    "biomes": ["Plains"],
+    "note": "Evolui Ponyta lvl 40"
+  },
+  "psyduck": {
+    "bucket": "common",
+    "weight": 50,
+    "context": "surface",
+    "biomes": ["#cobblemon:is_river", "Swamp", "Mangrove Swamp"]
+  },
+  "golduck": {
+    "bucket": "rare",
+    "weight": 10,
+    "context": "surface",
+    "biomes": ["#cobblemon:is_river"],
+    "note": "Evolui Psyduck lvl 33"
+  },
+  "vulpix": {
+    "bucket": "uncommon",
+    "weight": 25,
+    "context": "grounded",
+    "biomes": ["#cobblemon:is_badlands", "Mesa"]
+  },
+  "ninetales": {
+    "bucket": "ultra-rare",
+    "weight": 2,
+    "context": "grounded",
+    "biomes": ["Badlands"],
+    "note": "Evolui Vulpix com Fire Stone"
+  },
+  "oddish": {
+    "bucket": "common",
+    "weight": 55,
+    "context": "grounded",
+    "biomes": ["#cobblemon:is_forest", "Flower Forest"],
+    "time": "night"
+  },
+  "gloom": {
+    "bucket": "uncommon",
+    "weight": 20,
+    "context": "grounded",
+    "biomes": ["#cobblemon:is_forest"]
+  },
+  "vileplume": {
+    "bucket": "ultra-rare",
+    "weight": 2,
+    "context": "grounded",
+    "biomes": ["Flower Forest"],
+    "note": "Evolui Gloom com Leaf Stone"
+  },
+  "ralts": {
+    "bucket": "uncommon",
+    "weight": 22,
+    "context": "grounded",
+    "biomes": ["Meadow", "#cobblemon:is_grassland"]
+  },
+  "kirlia": {
+    "bucket": "rare",
+    "weight": 8,
+    "context": "grounded",
+    "biomes": ["Meadow"],
+    "note": "Evolui Ralts lvl 20"
+  },
+  "gardevoir": {
+    "bucket": "ultra-rare",
+    "weight": 2,
+    "context": "grounded",
+    "biomes": ["Meadow"],
+    "note": "Evolui Kirlia lvl 30"
+  },
+  "rockruff": {
+    "bucket": "uncommon",
+    "weight": 25,
+    "context": "grounded",
+    "biomes": ["#cobblemon:is_mountain"]
+  },
+  "lycanroc": {
+    "bucket": "ultra-rare",
+    "weight": 3,
+    "context": "grounded",
+    "biomes": ["#cobblemon:is_mountain"],
+    "note": "Evolui Rockruff lvl 25 (forma depende do horário)"
+  },
+  "shinx": {
+    "bucket": "uncommon",
+    "weight": 28,
+    "context": "grounded",
+    "biomes": ["Plains", "Meadow"]
+  },
+  "luxio": {
+    "bucket": "rare",
+    "weight": 10,
+    "context": "grounded",
+    "biomes": ["Plains"]
+  },
+  "luxray": {
+    "bucket": "ultra-rare",
+    "weight": 2,
+    "context": "grounded",
+    "biomes": ["Plains"],
+    "note": "Evolui Luxio lvl 30"
+  },
+  "lapras": {
+    "bucket": "ultra-rare",
+    "weight": 2,
+    "context": "submerged",
+    "biomes": ["#cobblemon:is_frozen_ocean", "Cold Ocean"]
+  },
+  "dratini": {
+    "bucket": "rare",
+    "weight": 6,
+    "context": "submerged",
+    "biomes": ["#cobblemon:is_river"]
+  },
+  "dragonair": {
+    "bucket": "ultra-rare",
+    "weight": 2,
+    "context": "submerged",
+    "biomes": ["#cobblemon:is_river"],
+    "note": "Evolui Dratini lvl 30"
+  },
+  "dragonite": {
+    "bucket": "ultra-rare",
+    "weight": 1,
+    "context": "grounded",
+    "biomes": ["#cobblemon:is_ocean"],
+    "note": "Evolui Dragonair lvl 55"
+  },
+  "mewtwo": {
+    "bucket": "ultra-rare",
+    "weight": 1,
+    "context": "grounded",
+    "biomes": ["Deep Dark"],
+    "note": "Lendário — encontros extremamente raros"
+  },
+  "totodile": {
+    "bucket": "uncommon",
+    "weight": 30,
+    "context": "surface",
+    "biomes": ["Swamp", "Mangrove Swamp"]
+  },
+  "cyndaquil": {
+    "bucket": "uncommon",
+    "weight": 30,
+    "context": "grounded",
+    "biomes": ["#cobblemon:is_savanna", "Savanna Plateau"]
+  },
+  "chikorita": {
+    "bucket": "uncommon",
+    "weight": 30,
+    "context": "grounded",
+    "biomes": ["Sunflower Plains", "Meadow"]
+  },
+  "treecko": {
+    "bucket": "uncommon",
+    "weight": 30,
+    "context": "grounded",
+    "biomes": ["Jungle", "Sparse Jungle"]
+  },
+  "torchic": {
+    "bucket": "uncommon",
+    "weight": 30,
+    "context": "grounded",
+    "biomes": ["Savanna"]
+  },
+  "mudkip": {
+    "bucket": "uncommon",
+    "weight": 30,
+    "context": "surface",
+    "biomes": ["Mangrove Swamp", "Swamp"]
+  }
+}

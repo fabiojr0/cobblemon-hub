@@ -1,0 +1,91 @@
+{
+  "kadabra": {
+    "evolves_to": "alakazam",
+    "method": "link_cable",
+    "label": "Use Link Cable (substitui troca)"
+  },
+  "haunter": {
+    "evolves_to": "gengar",
+    "method": "link_cable",
+    "label": "Use Link Cable (substitui troca)"
+  },
+  "machoke": {
+    "evolves_to": "machamp",
+    "method": "link_cable",
+    "label": "Use Link Cable (substitui troca)"
+  },
+  "graveler": {
+    "evolves_to": "golem",
+    "method": "link_cable",
+    "label": "Use Link Cable (substitui troca)"
+  },
+  "boldore": {
+    "evolves_to": "gigalith",
+    "method": "link_cable",
+    "label": "Use Link Cable"
+  },
+  "gurdurr": {
+    "evolves_to": "conkeldurr",
+    "method": "link_cable",
+    "label": "Use Link Cable"
+  },
+  "pikachu": {
+    "evolves_to": "raichu",
+    "method": "stone",
+    "item": "thunder_stone",
+    "label": "Use Thunder Stone"
+  },
+  "vulpix": {
+    "evolves_to": "ninetales",
+    "method": "stone",
+    "item": "fire_stone",
+    "label": "Use Fire Stone"
+  },
+  "growlithe": {
+    "evolves_to": "arcanine",
+    "method": "stone",
+    "item": "fire_stone",
+    "label": "Use Fire Stone"
+  },
+  "eevee": {
+    "evolves_to_multi": [
+      { "to": "vaporeon", "method": "stone", "item": "water_stone", "label": "Water Stone" },
+      { "to": "jolteon", "method": "stone", "item": "thunder_stone", "label": "Thunder Stone" },
+      { "to": "flareon", "method": "stone", "item": "fire_stone", "label": "Fire Stone" },
+      { "to": "espeon", "method": "friendship_day", "label": "Felicidade alta (dia)" },
+      { "to": "umbreon", "method": "friendship_night", "label": "Felicidade alta (noite)" },
+      { "to": "leafeon", "method": "stone", "item": "leaf_stone", "label": "Leaf Stone" },
+      { "to": "glaceon", "method": "stone", "item": "ice_stone", "label": "Ice Stone" },
+      { "to": "sylveon", "method": "fairy_move", "label": "Felicidade alta + move Fada" }
+    ]
+  },
+  "gloom": {
+    "evolves_to_multi": [
+      { "to": "vileplume", "method": "stone", "item": "leaf_stone", "label": "Leaf Stone" },
+      { "to": "bellossom", "method": "stone", "item": "sun_stone", "label": "Sun Stone" }
+    ]
+  },
+  "scyther": {
+    "evolves_to_multi": [
+      { "to": "scizor", "method": "metal_coat_link", "label": "Link Cable + Metal Coat" },
+      { "to": "kleavor", "method": "black_augurite", "label": "Black Augurite (Cobblemon)" }
+    ]
+  },
+  "onix": {
+    "evolves_to": "steelix",
+    "method": "metal_coat_link",
+    "label": "Link Cable + Metal Coat"
+  },
+  "poliwhirl": {
+    "evolves_to_multi": [
+      { "to": "poliwrath", "method": "stone", "item": "water_stone", "label": "Water Stone" },
+      { "to": "politoed", "method": "kings_rock_link", "label": "Link Cable + King's Rock" }
+    ]
+  },
+  "slowpoke": {
+    "evolves_to_multi": [
+      { "to": "slowbro", "method": "level", "min_level": 37 },
+      { "to": "slowking", "method": "kings_rock_link", "label": "Link Cable + King's Rock" }
+    ]
+  }
+}
