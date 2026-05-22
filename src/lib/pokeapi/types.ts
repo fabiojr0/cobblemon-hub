@@ -113,3 +113,12 @@ export interface SimplePokemonRow {
   types: PokemonType[];
   sprite: string;
 }
+
+export interface TypeDetail {
+  id: number;
+  name: PokemonType;
+  pokemon: {
+    slot: number;
+    pokemon: { name: string; url: string };
+  }[];
+}

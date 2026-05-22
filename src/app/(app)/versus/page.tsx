@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { Suspense } from "react";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { Loader2, Swords } from "lucide-react";
 import { PageShell } from "@/components/layout/page-shell";
 import {
@@ -17,19 +19,66 @@ import { EffectivenessResult } from "@/components/versus/effectiveness-result";
 import { TypeMatrix } from "@/components/versus/type-matrix";
 import { PokemonPreview } from "@/components/versus/pokemon-preview";
 import { usePokemonDetail } from "@/lib/pokeapi/queries";
-import type { PokemonType } from "@/lib/types/effectiveness";
+import {
+  POKEMON_TYPES,
+  type PokemonType,
+} from "@/lib/types/effectiveness";
+
+const VALID_TABS = ["calc", "matrix"] as const;
+type TabValue = (typeof VALID_TABS)[number];
+
+function isPokemonType(v: string): v is PokemonType {
+  return (POKEMON_TYPES as readonly string[]).includes(v);
+}
 
 export default function VersusPage() {
-  const [types, setTypes] = React.useState<PokemonType[]>([]);
-  const [pokemonName, setPokemonName] = React.useState<string | null>(null);
+  return (
+    <Suspense fallback={null}>
+      <VersusPageInner />
+    </Suspense>
+  );
+}
+
+function VersusPageInner() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const pokemonName = searchParams.get("pokemon");
+  const typesParam = searchParams.get("types");
+  const tabParam = searchParams.get("tab");
+  const tab: TabValue = (VALID_TABS as readonly string[]).includes(
+    tabParam ?? "",
+  )
+    ? (tabParam as TabValue)
+    : "calc";
 
   const { data: poke, isFetching } = usePokemonDetail(pokemonName);
 
-  React.useEffect(() => {
-    if (poke) {
-      setTypes(poke.types.map((t) => t.type.name));
+  const types: PokemonType[] = React.useMemo(() => {
+    if (typesParam) {
+      return typesParam
+        .split(",")
+        .map((t) => t.trim().toLowerCase())
+        .filter(isPokemonType)
+        .slice(0, 2);
     }
-  }, [poke]);
+    if (poke) return poke.types.map((t) => t.type.name);
+    return [];
+  }, [typesParam, poke]);
+
+  const setParam = React.useCallback(
+    (updates: Record<string, string | null>) => {
+      const params = new URLSearchParams(searchParams.toString());
+      for (const [k, v] of Object.entries(updates)) {
+        if (v === null || v === "") params.delete(k);
+        else params.set(k, v);
+      }
+      const qs = params.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    },
+    [router, pathname, searchParams],
+  );
 
   return (
     <PageShell
@@ -37,7 +86,12 @@ export default function VersusPage() {
       eyebrow="// LAB 01 · matchups defensivos"
       description="Analise rapidamente quem é forte e quem é fraco contra qualquer combinação de tipos."
     >
-      <Tabs defaultValue="calc">
+      <Tabs
+        value={tab}
+        onValueChange={(v) =>
+          setParam({ tab: v === "calc" ? null : v })
+        }
+      >
         <TabsList>
           <TabsTrigger value="calc">Calculadora</TabsTrigger>
           <TabsTrigger value="matrix">Matriz 18×18</TabsTrigger>
@@ -65,7 +119,9 @@ export default function VersusPage() {
                   </div>
                   <PokemonCombobox
                     value={pokemonName}
-                    onSelect={(n) => setPokemonName(n)}
+                    onSelect={(n) =>
+                      setParam({ pokemon: n, types: null })
+                    }
                   />
                   {isFetching && !poke && (
                     <div className="text-xs text-muted-foreground flex items-center gap-1.5">
@@ -100,10 +156,12 @@ export default function VersusPage() {
                   </div>
                   <TypePicker
                     value={types}
-                    onChange={(next) => {
-                      setTypes(next);
-                      setPokemonName(null);
-                    }}
+                    onChange={(next) =>
+                      setParam({
+                        pokemon: null,
+                        types: next.length ? next.join(",") : null,
+                      })
+                    }
                   />
                 </div>
               </div>

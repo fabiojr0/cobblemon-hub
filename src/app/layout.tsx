@@ -25,7 +25,10 @@ const fontPixel = VT323({
 });
 
 export const metadata: Metadata = {
-  title: "Cobblemon Trainer Hub",
+  title: {
+    default: "Cobblemon Trainer Hub",
+    template: "%s · Cobblemon Trainer Hub",
+  },
   description:
     "Console arcade para treinadores Cobblemon: matchups de tipo, Pokédex, caixa de PC e construtor de times.",
   manifest: "/favicon_io/site.webmanifest",

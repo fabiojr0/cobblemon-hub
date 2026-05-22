@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { Suspense } from "react";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { PageShell } from "@/components/layout/page-shell";
 import { Card, CardContent } from "@/components/ui/card";
@@ -17,13 +19,12 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PokemonCard } from "@/components/pokedex/pokemon-card";
 import { PokemonDetailDialog } from "@/components/pokedex/pokemon-detail-dialog";
-import { useAllPokemonNames } from "@/lib/pokeapi/queries";
+import { TypeCombobox } from "@/components/filters/type-combobox";
+import { useAllPokemonNames, useType } from "@/lib/pokeapi/queries";
 import {
   POKEMON_TYPES,
-  TYPE_LABEL_PT,
   type PokemonType,
 } from "@/lib/types/effectiveness";
-import { usePokemonDetail } from "@/lib/pokeapi/queries";
 
 const REGION_SUFFIXES = ["alola", "galar", "hisui", "paldea"] as const;
 
@@ -78,36 +79,78 @@ function isRegionalVariant(name: string): boolean {
   );
 }
 
-export default function PokedexPage() {
-  const { data, isLoading } = useAllPokemonNames();
-  const [query, setQuery] = React.useState("");
-  const [gen, setGen] = React.useState("all");
-  const [typeFilter, setTypeFilter] = React.useState<"all" | PokemonType>(
-    "all",
-  );
-  const [page, setPage] = React.useState(0);
-  const [selected, setSelected] = React.useState<string | null>(null);
+function isPokemonType(v: string | null): v is PokemonType {
+  return v != null && (POKEMON_TYPES as readonly string[]).includes(v);
+}
 
-  const allNames = data?.results ?? [];
+export default function PokedexPage() {
+  return (
+    <Suspense fallback={null}>
+      <PokedexPageInner />
+    </Suspense>
+  );
+}
+
+function PokedexPageInner() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const { data, isLoading } = useAllPokemonNames();
+
+  const queryParam = searchParams.get("q") ?? "";
+  const genParam = searchParams.get("gen") ?? "all";
+  const typeParam = searchParams.get("type");
+  const typeFilter: "all" | PokemonType = isPokemonType(typeParam)
+    ? typeParam
+    : "all";
+  const pageParam = Number(searchParams.get("page") ?? "0");
+  const page = Number.isFinite(pageParam) && pageParam >= 0 ? pageParam : 0;
+  const selected = searchParams.get("p");
+
+  const setParam = React.useCallback(
+    (updates: Record<string, string | null>) => {
+      const params = new URLSearchParams(searchParams.toString());
+      for (const [k, v] of Object.entries(updates)) {
+        if (v === null || v === "") params.delete(k);
+        else params.set(k, v);
+      }
+      const qs = params.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    },
+    [router, pathname, searchParams],
+  );
+
+  const { data: typeData, isFetching: typeFetching } = useType(
+    typeFilter !== "all" ? typeFilter : null,
+  );
 
   const filtered = React.useMemo(() => {
-    const genRange = GENERATIONS.find((g) => g.value === gen) ?? GENERATIONS[0];
+    const allNames = data?.results ?? [];
+    const genRange =
+      GENERATIONS.find((g) => g.value === genParam) ?? GENERATIONS[0];
+    const typeSet =
+      typeFilter !== "all" && typeData
+        ? new Set(typeData.pokemon.map((p) => p.pokemon.name))
+        : null;
+    const q = queryParam.toLowerCase();
     return allNames.filter((p) => {
       if (!isInScope(p.name)) return false;
-      if (gen === "variants" && !isRegionalVariant(p.name)) return false;
+      if (genParam === "variants" && !isRegionalVariant(p.name)) return false;
       const id = getIdFromUrl(p.url);
       if (id < genRange.from || id > genRange.to) return false;
-      if (query && !p.name.includes(query.toLowerCase())) return false;
+      if (q && !p.name.includes(q)) return false;
+      if (typeSet && !typeSet.has(p.name)) return false;
       return true;
     });
-  }, [allNames, gen, query]);
-
-  React.useEffect(() => {
-    setPage(0);
-  }, [query, gen, typeFilter]);
+  }, [data, genParam, queryParam, typeFilter, typeData]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const pageItems = filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+  const safePage = Math.min(page, totalPages - 1);
+  const pageItems = filtered.slice(
+    safePage * PAGE_SIZE,
+    (safePage + 1) * PAGE_SIZE,
+  );
 
   return (
     <PageShell
@@ -126,13 +169,20 @@ export default function PokedexPage() {
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
             <Input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              value={queryParam}
+              onChange={(e) =>
+                setParam({ q: e.target.value || null, page: null })
+              }
               placeholder="// buscar por nome (char, pika…)"
               className="pl-9"
             />
           </div>
-          <Select value={gen} onValueChange={setGen}>
+          <Select
+            value={genParam}
+            onValueChange={(v) =>
+              setParam({ gen: v === "all" ? null : v, page: null })
+            }
+          >
             <SelectTrigger className="sm:col-span-2 md:col-span-1 w-full">
               <SelectValue />
             </SelectTrigger>
@@ -144,26 +194,17 @@ export default function PokedexPage() {
               ))}
             </SelectContent>
           </Select>
-          <Select
+          <TypeCombobox
             value={typeFilter}
-            onValueChange={(v) => setTypeFilter(v as "all" | PokemonType)}
-          >
-            <SelectTrigger className="sm:col-span-2 md:col-span-1 w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Todos os tipos</SelectItem>
-              {POKEMON_TYPES.map((t) => (
-                <SelectItem key={t} value={t}>
-                  {TYPE_LABEL_PT[t]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            onChange={(v) =>
+              setParam({ type: v === "all" ? null : v, page: null })
+            }
+            className="sm:col-span-2 md:col-span-1"
+          />
         </CardContent>
       </Card>
 
-      {isLoading ? (
+      {isLoading || (typeFilter !== "all" && typeFetching && !typeData) ? (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
           {Array.from({ length: 12 }).map((_, i) => (
             <Card key={i} className="p-3 space-y-2">
@@ -174,11 +215,20 @@ export default function PokedexPage() {
           ))}
         </div>
       ) : (
-        <PokemonGrid
-          names={pageItems.map((p) => p.name)}
-          typeFilter={typeFilter}
-          onSelect={setSelected}
-        />
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+          {pageItems.map((p) => (
+            <PokemonCard
+              key={p.name}
+              name={p.name}
+              onClick={() => setParam({ p: p.name })}
+            />
+          ))}
+          {pageItems.length === 0 && (
+            <div className="col-span-full text-center text-sm text-muted-foreground py-12">
+              Nenhum Pokémon nesta página.
+            </div>
+          )}
+        </div>
       )}
 
       {filtered.length > 0 && (
@@ -186,20 +236,29 @@ export default function PokedexPage() {
           <Button
             variant="outline"
             size="sm"
-            disabled={page === 0}
-            onClick={() => setPage((p) => Math.max(0, p - 1))}
+            disabled={safePage === 0}
+            onClick={() =>
+              setParam({
+                page:
+                  safePage - 1 <= 0 ? null : String(Math.max(0, safePage - 1)),
+              })
+            }
           >
             <ChevronLeft className="size-4" />
             Anterior
           </Button>
           <span className="font-pixel text-[11px] uppercase tracking-[0.2em] text-muted-foreground tabular-nums">
-            Página {page + 1} de {totalPages}
+            Página {safePage + 1} de {totalPages}
           </span>
           <Button
             variant="outline"
             size="sm"
-            disabled={page >= totalPages - 1}
-            onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
+            disabled={safePage >= totalPages - 1}
+            onClick={() =>
+              setParam({
+                page: String(Math.min(totalPages - 1, safePage + 1)),
+              })
+            }
           >
             Próxima
             <ChevronRight className="size-4" />
@@ -209,56 +268,11 @@ export default function PokedexPage() {
 
       <PokemonDetailDialog
         name={selected}
-        onOpenChange={(open) => !open && setSelected(null)}
-        onSelectPokemon={(n) => setSelected(n)}
+        onOpenChange={(open) => {
+          if (!open) setParam({ p: null });
+        }}
+        onSelectPokemon={(n) => setParam({ p: n })}
       />
     </PageShell>
   );
-}
-
-function PokemonGrid({
-  names,
-  typeFilter,
-  onSelect,
-}: {
-  names: string[];
-  typeFilter: "all" | PokemonType;
-  onSelect: (name: string) => void;
-}) {
-  return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
-      {names.map((n) => (
-        <FilteredCard
-          key={n}
-          name={n}
-          typeFilter={typeFilter}
-          onClick={() => onSelect(n)}
-        />
-      ))}
-      {names.length === 0 && (
-        <div className="col-span-full text-center text-sm text-muted-foreground py-12">
-          Nenhum Pokémon nesta página.
-        </div>
-      )}
-    </div>
-  );
-}
-
-function FilteredCard({
-  name,
-  typeFilter,
-  onClick,
-}: {
-  name: string;
-  typeFilter: "all" | PokemonType;
-  onClick: () => void;
-}) {
-  const { data } = usePokemonDetail(name);
-
-  if (typeFilter !== "all" && data) {
-    const hasType = data.types.some((t) => t.type.name === typeFilter);
-    if (!hasType) return null;
-  }
-
-  return <PokemonCard name={name} onClick={onClick} />;
 }

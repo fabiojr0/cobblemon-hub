@@ -4,7 +4,9 @@ import type {
   PokemonDetail,
   PokemonListResponse,
   SpeciesDetail,
+  TypeDetail,
 } from "./types";
+import type { PokemonType } from "@/lib/types/effectiveness";
 
 const BASE = "https://pokeapi.co/api/v2";
 
@@ -51,4 +53,8 @@ export function fetchAbility(nameOrUrl: string) {
     ? nameOrUrl
     : `${BASE}/ability/${nameOrUrl.toLowerCase()}`;
   return fetchJson<AbilityDetail>(url);
+}
+
+export function fetchType(name: PokemonType) {
+  return fetchJson<TypeDetail>(`${BASE}/type/${name}`);
 }

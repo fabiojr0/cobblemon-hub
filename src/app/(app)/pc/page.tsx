@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { Suspense } from "react";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { Search, Trash2, Database, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { PageShell } from "@/components/layout/page-shell";
@@ -11,8 +13,14 @@ import { Input } from "@/components/ui/input";
 import { PcCard } from "@/components/pc/pc-card";
 import { AddPokemonPopover } from "@/components/pc/add-pokemon-popover";
 import { PokemonDetailDialog } from "@/components/pokedex/pokemon-detail-dialog";
+import { TypeCombobox } from "@/components/filters/type-combobox";
 import { usePc } from "@/lib/pc/use-pc";
+import { useType } from "@/lib/pokeapi/queries";
 import { formatPokemonName } from "@/lib/utils";
+import {
+  POKEMON_TYPES,
+  type PokemonType,
+} from "@/lib/types/effectiveness";
 
 const STARTERS = [
   "bulbasaur",
@@ -25,22 +33,70 @@ const STARTERS = [
   "totodile",
 ];
 
+function isPokemonType(v: string | null): v is PokemonType {
+  return v != null && (POKEMON_TYPES as readonly string[]).includes(v);
+}
+
 export default function PcPage() {
+  return (
+    <Suspense fallback={null}>
+      <PcPageInner />
+    </Suspense>
+  );
+}
+
+function PcPageInner() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { names, add, addMany, remove, replace, clear } = usePc();
-  const [query, setQuery] = React.useState("");
-  const [selected, setSelected] = React.useState<string | null>(null);
+
+  const queryParam = searchParams.get("q") ?? "";
+  const typeParam = searchParams.get("type");
+  const typeFilter: "all" | PokemonType = isPokemonType(typeParam)
+    ? typeParam
+    : "all";
+  const selected = searchParams.get("p");
+
+  const setParam = React.useCallback(
+    (updates: Record<string, string | null>) => {
+      const params = new URLSearchParams(searchParams.toString());
+      for (const [k, v] of Object.entries(updates)) {
+        if (v === null || v === "") params.delete(k);
+        else params.set(k, v);
+      }
+      const qs = params.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    },
+    [router, pathname, searchParams],
+  );
+
+  const { data: typeData, isFetching: typeFetching } = useType(
+    typeFilter !== "all" ? typeFilter : null,
+  );
 
   const filtered = React.useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return names;
-    return names.filter(
-      (n) =>
-        n.toLowerCase().includes(q) ||
-        formatPokemonName(n).toLowerCase().includes(q),
-    );
-  }, [names, query]);
+    const q = queryParam.trim().toLowerCase();
+    const typeSet =
+      typeFilter !== "all" && typeData
+        ? new Set(typeData.pokemon.map((p) => p.pokemon.name))
+        : null;
+    return names.filter((n) => {
+      if (
+        q &&
+        !n.toLowerCase().includes(q) &&
+        !formatPokemonName(n).toLowerCase().includes(q)
+      ) {
+        return false;
+      }
+      if (typeSet && !typeSet.has(n)) return false;
+      return true;
+    });
+  }, [names, queryParam, typeFilter, typeData]);
 
   const excludeSet = React.useMemo(() => new Set(names), [names]);
+  const showTypeLoading =
+    typeFilter !== "all" && typeFetching && !typeData && names.length > 0;
 
   return (
     <PageShell
@@ -80,16 +136,20 @@ export default function PcPage() {
       }
     >
       <Card>
-        <CardContent className="p-4">
+        <CardContent className="p-4 grid grid-cols-1 sm:grid-cols-[1fr_220px] gap-3">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground pointer-events-none" />
             <Input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              value={queryParam}
+              onChange={(e) => setParam({ q: e.target.value || null })}
               placeholder="// filtrar dentro do PC…"
               className="pl-9"
             />
           </div>
+          <TypeCombobox
+            value={typeFilter}
+            onChange={(v) => setParam({ type: v === "all" ? null : v })}
+          />
         </CardContent>
       </Card>
 
@@ -131,9 +191,15 @@ export default function PcPage() {
             </Button>
           </div>
         </div>
+      ) : showTypeLoading ? (
+        <div className="rounded-lg border border-dashed border-border/60 bg-card/30 p-8 text-center text-sm text-muted-foreground">
+          Carregando filtro de tipo…
+        </div>
       ) : filtered.length === 0 ? (
         <div className="rounded-lg border border-dashed border-border/60 bg-card/30 p-8 text-center text-sm text-muted-foreground">
-          Nenhum Pokémon do PC bate com &ldquo;{query}&rdquo;.
+          {queryParam || typeFilter !== "all"
+            ? "Nenhum Pokémon do PC bate com este filtro."
+            : "Nenhum Pokémon no PC."}
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 pt-1">
@@ -141,7 +207,7 @@ export default function PcPage() {
             <PcCard
               key={n}
               name={n}
-              onClick={() => setSelected(n)}
+              onClick={() => setParam({ p: n })}
               onRemove={() => {
                 remove(n);
                 toast.success(`${formatPokemonName(n)} removido do PC`);
@@ -154,8 +220,10 @@ export default function PcPage() {
 
       <PokemonDetailDialog
         name={selected}
-        onOpenChange={(open) => !open && setSelected(null)}
-        onSelectPokemon={(n) => setSelected(n)}
+        onOpenChange={(open) => {
+          if (!open) setParam({ p: null });
+        }}
+        onSelectPokemon={(n) => setParam({ p: n })}
       />
     </PageShell>
   );

@@ -8,8 +8,10 @@ import {
   fetchPokemonDetail,
   fetchPokemonList,
   fetchSpecies,
+  fetchType,
 } from "./client";
 import type { PokemonDetail } from "./types";
+import type { PokemonType } from "@/lib/types/effectiveness";
 
 export const pokeKeys = {
   list: (limit: number, offset: number) =>
@@ -20,6 +22,7 @@ export const pokeKeys = {
     ["poke", "evolution", String(key)] as const,
   ability: (key: string) => ["poke", "ability", key] as const,
   allNames: ["poke", "allNames", "v2"] as const,
+  type: (key: string) => ["poke", "type", key] as const,
 };
 
 export function useAbility(nameOrUrl: string | null) {
@@ -59,6 +62,15 @@ export function useSpecies(name: string | null) {
     queryKey: pokeKeys.species(name ?? ""),
     queryFn: () => fetchSpecies(name as string),
     enabled: Boolean(name),
+  });
+}
+
+export function useType(name: PokemonType | null) {
+  return useQuery({
+    queryKey: pokeKeys.type(name ?? ""),
+    queryFn: () => fetchType(name as PokemonType),
+    enabled: Boolean(name),
+    staleTime: 1000 * 60 * 60 * 24,
   });
 }
 
